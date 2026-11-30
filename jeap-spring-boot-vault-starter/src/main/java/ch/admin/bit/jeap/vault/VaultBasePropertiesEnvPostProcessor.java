@@ -12,7 +12,7 @@ public class VaultBasePropertiesEnvPostProcessor extends AbstractVaultProperties
 
     private static final String LOCATION_BASE_PROPERTIES = "classpath:/jeap-vault-starter-base.properties";
     private static final String LOCATION_RHOS_BASE_PROPERTIES = "classpath:/jeap-vault-starter-rhos-base.properties";
-    private static final String LOCATION_MIGRATION_PROPERTIES = "classpath:/jeap-vault-starter-migration.properties";
+    private static final String LOCATION_RHOS_MIGRATION_PROPERTIES = "classpath:/jeap-vault-starter-rhos-migration.properties";
 
     protected VaultBasePropertiesEnvPostProcessor(DeferredLogFactory logFactory) {
         super(logFactory);
@@ -20,18 +20,17 @@ public class VaultBasePropertiesEnvPostProcessor extends AbstractVaultProperties
 
     @Override
     protected void doPostProcessEnvironment(ConfigurableEnvironment environment) {
+        boolean kubernetes = CloudPlatform.KUBERNETES.isActive(environment);
         boolean isInitContainer = Boolean.parseBoolean(Objects.toString(environment.getSystemEnvironment().get("IS_INIT_CONTAINER_EXECUTION")));
-        if (isInitContainer) {
-            log.info("Application is running as database migration job container -> applying Vault migration defaults.");
-            addPropertySourceFromResource(environment, LOCATION_MIGRATION_PROPERTIES);
+        if (kubernetes && isInitContainer) {
+            log.info("Application is running as an RHOS database migration job -> applying Vault migration defaults.");
+            addPropertySourceFromResource(environment, LOCATION_RHOS_MIGRATION_PROPERTIES);
+        } else if (kubernetes) {
+            log.info("Vault for RHOS is enabled -> adding missing vault base properties.");
+            addPropertySourceFromResource(environment, LOCATION_RHOS_BASE_PROPERTIES);
         } else {
-            if (CloudPlatform.KUBERNETES.isActive(environment)) {
-                log.info("Vault for RHOS is enabled -> adding missing vault base properties.");
-                addPropertySourceFromResource(environment, LOCATION_RHOS_BASE_PROPERTIES);
-            } else {
-                log.info("Vault is enabled -> adding missing vault base properties.");
-                addPropertySourceFromResource(environment, LOCATION_BASE_PROPERTIES);
-            }
+            log.info("Vault is enabled -> adding missing vault base properties.");
+            addPropertySourceFromResource(environment, LOCATION_BASE_PROPERTIES);
         }
     }
 

@@ -92,7 +92,8 @@ class VaultBasePropertiesEnvPostProcessorTest {
     @Test
     void postProcessEnvironment_whenMigrationJob_thenShouldDisableVaultByDefault() {
         VaultBasePropertiesEnvPostProcessor basePropsEnvPostProcessor = new VaultBasePropertiesEnvPostProcessor(deferredLogFactory);
-        MockEnvironment env = migrationJobEnvironment(Map.of("IS_INIT_CONTAINER_EXECUTION", "true"));
+        MockEnvironment env = migrationJobEnvironment(CloudPlatform.KUBERNETES,
+                Map.of("IS_INIT_CONTAINER_EXECUTION", "true"));
 
         basePropsEnvPostProcessor.postProcessEnvironment(env, null);
 
@@ -103,7 +104,7 @@ class VaultBasePropertiesEnvPostProcessorTest {
     @Test
     void postProcessEnvironment_whenMigrationJobWithVaultExplicitlyEnabled_thenShouldKeepVaultEnabled() {
         VaultBasePropertiesEnvPostProcessor basePropsEnvPostProcessor = new VaultBasePropertiesEnvPostProcessor(deferredLogFactory);
-        MockEnvironment env = migrationJobEnvironment(Map.of(
+        MockEnvironment env = migrationJobEnvironment(CloudPlatform.KUBERNETES, Map.of(
                 "IS_INIT_CONTAINER_EXECUTION", "true",
                 "SPRING_CLOUD_VAULT_ENABLED", "true"));
 
@@ -113,14 +114,25 @@ class VaultBasePropertiesEnvPostProcessorTest {
         assertNull(env.getProperty("spring.cloud.vault.authentication"));
     }
 
-    private MockEnvironment migrationJobEnvironment(Map<String, Object> variables) {
+    @Test
+    void postProcessEnvironment_whenInitContainerFlagSetOutsideKubernetes_thenShouldLoadBaseProperties() {
+        VaultBasePropertiesEnvPostProcessor basePropsEnvPostProcessor = new VaultBasePropertiesEnvPostProcessor(deferredLogFactory);
+        MockEnvironment env = migrationJobEnvironment(CloudPlatform.NONE, Map.of("IS_INIT_CONTAINER_EXECUTION", "true"));
+
+        basePropsEnvPostProcessor.postProcessEnvironment(env, null);
+
+        assertNull(env.getProperty("spring.cloud.vault.enabled"));
+        assertEquals("APPROLE", env.getProperty("spring.cloud.vault.authentication"));
+    }
+
+    private MockEnvironment migrationJobEnvironment(CloudPlatform platform, Map<String, Object> variables) {
         MockEnvironment env = new MockEnvironment() {
             @Override
             public Map<String, Object> getSystemEnvironment() {
                 return variables;
             }
         };
-        env.setProperty("spring.main.cloud-platform", CloudPlatform.KUBERNETES.toString());
+        env.setProperty("spring.main.cloud-platform", platform.toString());
         env.getPropertySources().addFirst(new SystemEnvironmentPropertySource(
                 StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, variables));
         return env;

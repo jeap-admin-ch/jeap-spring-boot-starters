@@ -32,13 +32,13 @@ public class JeapVaultKubernetesConfigLogger {
     @Value("${spring.cloud.vault.uri}")
     private String vaultUrl;
 
-    @Value("${jeap.vault.kubernetes.role}")
+    @Value("${spring.cloud.vault.kubernetes.role}")
     private String kubernetesRole;
 
-    @Value("${jeap.vault.kubernetes.kubernetes-path}")
+    @Value("${spring.cloud.vault.kubernetes.kubernetes-path:kubernetes}")
     private String kubernetesPath;
 
-    @Value("${jeap.vault.kv.backend}")
+    @Value("${spring.cloud.vault.kv.backend:secret}")
     private String keyVaultBackend;
 
     private static boolean bootstrapped = false;

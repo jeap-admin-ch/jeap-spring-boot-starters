@@ -18,7 +18,10 @@ class VaultMigrationJobIT {
         StandardEnvironment environment = new StandardEnvironment() {
             @Override
             public Map<String, Object> getSystemEnvironment() {
-                return Map.of("IS_INIT_CONTAINER_EXECUTION", "true");
+                return Map.of(
+                        "IS_INIT_CONTAINER_EXECUTION", "true",
+                        "KUBERNETES_SERVICE_HOST", "127.0.0.1",
+                        "KUBERNETES_SERVICE_PORT", "443");
             }
         };
         SpringApplication application = new SpringApplication(VaultTestApp.class);

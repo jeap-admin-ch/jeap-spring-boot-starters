@@ -9,7 +9,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
-- Vault starter: disable Spring Cloud Vault by default in database migration jobs while allowing explicit overrides.
+- Vault starter: disable Spring Cloud Vault by default in RHOS database migration jobs while allowing explicit overrides.
 
 ## [25.35.0] - 2026-11-25
 
