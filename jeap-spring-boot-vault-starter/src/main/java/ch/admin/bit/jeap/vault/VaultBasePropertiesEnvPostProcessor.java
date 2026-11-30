@@ -12,6 +12,7 @@ public class VaultBasePropertiesEnvPostProcessor extends AbstractVaultProperties
 
     private static final String LOCATION_BASE_PROPERTIES = "classpath:/jeap-vault-starter-base.properties";
     private static final String LOCATION_RHOS_BASE_PROPERTIES = "classpath:/jeap-vault-starter-rhos-base.properties";
+    private static final String LOCATION_MIGRATION_PROPERTIES = "classpath:/jeap-vault-starter-migration.properties";
 
     protected VaultBasePropertiesEnvPostProcessor(DeferredLogFactory logFactory) {
         super(logFactory);
@@ -21,7 +22,8 @@ public class VaultBasePropertiesEnvPostProcessor extends AbstractVaultProperties
     protected void doPostProcessEnvironment(ConfigurableEnvironment environment) {
         boolean isInitContainer = Boolean.parseBoolean(Objects.toString(environment.getSystemEnvironment().get("IS_INIT_CONTAINER_EXECUTION")));
         if (isInitContainer) {
-            log.info("Application is running as database migration job container.");
+            log.info("Application is running as database migration job container -> applying Vault migration defaults.");
+            addPropertySourceFromResource(environment, LOCATION_MIGRATION_PROPERTIES);
         } else {
             if (CloudPlatform.KUBERNETES.isActive(environment)) {
                 log.info("Vault for RHOS is enabled -> adding missing vault base properties.");

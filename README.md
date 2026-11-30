@@ -43,7 +43,7 @@ parent. Modules ending in `-it`, `-it-*` or `-test` are test-support or integrat
 | [`jeap-spring-boot-security-client-starter`](docs/jeap-spring-boot-security-client-starter.md) | OAuth2 client: preconfigured `RestClient` builders (client credentials / token forwarding) |
 | [`jeap-spring-boot-security-starter-test`](docs/jeap-spring-boot-security-starter-test.md)     | Test support: token builders, `@WithJeapAuthenticationToken`, mock auth servers          |
 | [`jeap-spring-boot-rest-request-tracing`](docs/jeap-spring-boot-rest-request-tracing.md)       | Servlet REST request/response tracing with header masking                                |
-| [`jeap-spring-boot-vault-starter`](docs/jeap-spring-boot-vault-starter.md)                     | Secrets management via HashiCorp Vault (Spring Cloud Vault, AppRole/Kubernetes auth)     |
+| [`jeap-spring-boot-vault-starter`](docs/jeap-spring-boot-vault-starter.md)                     | HashiCorp Vault integration with AppRole, Kubernetes authentication and migration job defaults |
 | [`jeap-spring-boot-object-storage-starter`](docs/jeap-spring-boot-object-storage-starter.md)   | S3-compatible object-storage client (`S3Client`) configuration                           |
 | [`jeap-spring-boot-postgresql-aws-starter`](docs/jeap-spring-boot-postgresql-aws-starter.md)   | AWS RDS PostgreSQL with IAM auth, read replicas, wrapper dialects, application-specific socket timeout and failover handling  |
 | [`jeap-spring-boot-tx`](docs/jeap-spring-boot-tx.md)                                           | Read-replica routing and platform-independent `@RetryOnDatabaseFailover` (currently AWS JDBC)               |

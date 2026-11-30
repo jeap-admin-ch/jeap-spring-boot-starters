@@ -5,7 +5,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.cloud.CloudPlatform;
 import org.springframework.boot.logging.DeferredLogFactory;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.mock.env.MockEnvironment;
+
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -46,10 +50,9 @@ class VaultBasePropertiesEnvPostProcessorTest {
     }
 
     @Test
-    void postProcessEnvironment_whenVaultEnabledAndKubernetes_thenShouldLoadRhosBaseProperties() {
+    void postProcessEnvironment_whenKubernetes_thenShouldLoadRhosBasePropertiesByDefault() {
         VaultBasePropertiesEnvPostProcessor basePropsEnvPostProcessor = new VaultBasePropertiesEnvPostProcessor(deferredLogFactory);
         MockEnvironment env = new MockEnvironment();
-        env.setProperty("spring.cloud.vault.enabled", "true");
         env.setProperty("jeap.vault.url", "http://foo");
         env.setProperty("spring.main.cloud-platform", CloudPlatform.KUBERNETES.toString());
 
@@ -84,6 +87,43 @@ class VaultBasePropertiesEnvPostProcessorTest {
 
         // then vault base configuration should not have been sett
         assertNull(env.getProperty("spring.cloud.vault.kv.enabled"));
+    }
+
+    @Test
+    void postProcessEnvironment_whenMigrationJob_thenShouldDisableVaultByDefault() {
+        VaultBasePropertiesEnvPostProcessor basePropsEnvPostProcessor = new VaultBasePropertiesEnvPostProcessor(deferredLogFactory);
+        MockEnvironment env = migrationJobEnvironment(Map.of("IS_INIT_CONTAINER_EXECUTION", "true"));
+
+        basePropsEnvPostProcessor.postProcessEnvironment(env, null);
+
+        assertEquals("false", env.getProperty("spring.cloud.vault.enabled"));
+        assertNull(env.getProperty("spring.cloud.vault.authentication"));
+    }
+
+    @Test
+    void postProcessEnvironment_whenMigrationJobWithVaultExplicitlyEnabled_thenShouldKeepVaultEnabled() {
+        VaultBasePropertiesEnvPostProcessor basePropsEnvPostProcessor = new VaultBasePropertiesEnvPostProcessor(deferredLogFactory);
+        MockEnvironment env = migrationJobEnvironment(Map.of(
+                "IS_INIT_CONTAINER_EXECUTION", "true",
+                "SPRING_CLOUD_VAULT_ENABLED", "true"));
+
+        basePropsEnvPostProcessor.postProcessEnvironment(env, null);
+
+        assertEquals("true", env.getProperty("spring.cloud.vault.enabled"));
+        assertNull(env.getProperty("spring.cloud.vault.authentication"));
+    }
+
+    private MockEnvironment migrationJobEnvironment(Map<String, Object> variables) {
+        MockEnvironment env = new MockEnvironment() {
+            @Override
+            public Map<String, Object> getSystemEnvironment() {
+                return variables;
+            }
+        };
+        env.setProperty("spring.main.cloud-platform", CloudPlatform.KUBERNETES.toString());
+        env.getPropertySources().addFirst(new SystemEnvironmentPropertySource(
+                StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, variables));
+        return env;
     }
 
 }

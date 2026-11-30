@@ -36,10 +36,11 @@ already in place. Two property templates are bundled:
 
 The post-processor only fills in properties that are **not already set**, so any value can be
 overridden by the application, and re-running the post-processor (bootstrap phase, then context
-initialization) never resets values back to the defaults. If `IS_INIT_CONTAINER_EXECUTION` is set
-(database-migration job container) no Vault base properties are added. Setting
-`spring.cloud.vault.enabled=false` disables the whole integration — handy for local development,
-where secrets can be supplied as ordinary properties instead.
+initialization) never resets values back to the defaults. When `IS_INIT_CONTAINER_EXECUTION=true`,
+the starter disables Spring Cloud Vault by default and skips the standard Vault base properties.
+A migration job that needs Spring Cloud Vault can set `SPRING_CLOUD_VAULT_ENABLED=true` and supply
+its Vault connection and authentication settings explicitly. Setting `spring.cloud.vault.enabled=false`
+also disables the integration for local development, where ordinary properties can supply secrets.
 
 Two conditional auto-configurations (`JeapVaultAppRoleConfigLogger`, `JeapVaultKubernetesConfigLogger`)
 log the effective Vault URL, auth method and secret path once at startup, which is useful for
