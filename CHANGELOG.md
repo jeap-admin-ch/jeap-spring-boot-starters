@@ -10,6 +10,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Update parent from 12.0.0 to 12.0.1
+- Publish releases to Maven Central again
 
 ## [25.36.0] - 2026-11-30
 
