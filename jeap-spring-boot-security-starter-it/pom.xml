@@ -46,6 +46,13 @@
             <artifactId>rest-assured</artifactId>
             <scope>compile</scope>
         </dependency>
+        <!-- REST Assured 7 no longer brings a JSON path engine along with rest-assured; the ITs evaluate
+             JSON paths (body("authorities", ...)) -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-path-gpath</artifactId>
+            <scope>compile</scope>
+        </dependency>
         <dependency>
             <groupId>ch.admin.bit.jeap</groupId>
             <artifactId>jeap-spring-boot-security-starter-test</artifactId>
