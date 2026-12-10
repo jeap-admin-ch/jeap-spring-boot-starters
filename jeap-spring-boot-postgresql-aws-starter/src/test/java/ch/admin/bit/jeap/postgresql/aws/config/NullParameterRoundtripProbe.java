@@ -66,10 +66,12 @@ public class NullParameterRoundtripProbe {
 
             @Override
             public void flush() {
+                // Nothing to flush, messages are collected in memory in publish()
             }
 
             @Override
             public void close() {
+                // Nothing to release, the handler holds no resources
             }
         };
         Logger driverLogger = Logger.getLogger(QUERY_EXECUTOR_LOGGER);
