@@ -206,6 +206,10 @@ replicas are not updated in lockstep they can return mutually inconsistent (dive
   `jeap-spring-boot-tx`, retries only `FailoverSuccessSQLException`/`08S02` when the invocation starts
   its own transaction. Each attempt uses a fresh transaction, while calls participating in an existing
   transaction retain normal `REQUIRED` semantics; see [Transaction routing](jeap-spring-boot-tx.md).
+- **NULL parameters** — behind the AWS wrapper, Spring JDBC does not recognize the PostgreSQL driver and
+  would issue an extra `getParameterMetaData()` roundtrip for every NULL value without SQL type. The starter
+  therefore sets the Spring property `spring.jdbc.getParameterType.ignore=true` (unless already set via
+  system property or `spring.properties`), so `setNull(Types.NULL)` is used directly.
 - **Local H2** — set a password and `hikari.schema: PUBLIC` (plus the matching
   `hibernate.default_schema`), since the wrapper and IAM auth do not apply locally.
 - **open-in-view** — Spring Boot enables `spring.jpa.open-in-view` by default, which keeps the first

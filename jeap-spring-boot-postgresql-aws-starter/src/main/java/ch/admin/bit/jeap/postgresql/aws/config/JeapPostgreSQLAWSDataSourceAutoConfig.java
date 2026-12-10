@@ -14,6 +14,7 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.SpringProperties;
 
 import javax.sql.DataSource;
 import java.util.HashMap;
@@ -26,6 +27,18 @@ import static org.springframework.util.StringUtils.hasText;
 @ConditionalOnProperty(name = "jeap.postgresql.aws.enabled", havingValue = "true")
 @PropertySource(value = {"classpath:jeap-postgresql-aws.properties"})
 public class JeapPostgreSQLAWSDataSourceAutoConfig {
+
+    static final String IGNORE_GET_PARAMETER_TYPE_PROPERTY = "spring.jdbc.getParameterType.ignore";
+
+    static {
+        // Behind the AWS JDBC Wrapper, Spring JDBC no longer recognizes the PostgreSQL driver by name and would
+        // call PreparedStatement.getParameterMetaData() for every NULL parameter without SQL type, causing an
+        // additional DB roundtrip. Ignoring getParameterType makes Spring use setNull(Types.NULL) directly.
+        // An explicitly configured value is not overridden.
+        if (SpringProperties.getProperty(IGNORE_GET_PARAMETER_TYPE_PROPERTY) == null) {
+            SpringProperties.setProperty(IGNORE_GET_PARAMETER_TYPE_PROPERTY, "true");
+        }
+    }
 
     @Bean
     @ConfigurationProperties("jeap.datasource")
