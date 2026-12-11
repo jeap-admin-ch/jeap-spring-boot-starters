@@ -268,9 +268,32 @@ Prefix: `jeap.security.oauth2.resourceserver`.
 | `b2b-gateway.jwks-read-timeout-in-millis`                      | `15000`                                             | Read timeout for fetching the JWKS                                                                                                  |
 | `b2b-gateway.introspection.*`                                  | —                                                   | Same fields as `authorization-server.introspection.*`                                                                               |
 | `log-user-access`                                              | `false`                                             | Register a filter that logs each authenticated user's access                                                                        |
+| `suppress-error-description`                                  | `false`                                             | Omit `error_description` from servlet resource-server Bearer authentication challenges                                               |
 | `log.authentication-failure.enabled`                           | `false`                                             | Log failed authentications (invalid/missing bearer tokens)                                                                          |
 | `log.access-denied.enabled`                                    | `false`                                             | Log authorization failures (authenticated but not permitted)                                                                        |
 | `log.access-denied.debug`                                      | `false`                                             | Add debug detail to denied-request logs (needs `log.access-denied.enabled`)                                                         |
+
+### Authentication error descriptions
+
+To keep JWT validation diagnostics out of the servlet resource server's `WWW-Authenticate` header, enable:
+
+```yaml
+jeap:
+  security:
+    oauth2:
+      resourceserver:
+        suppress-error-description: true
+```
+
+The default is `false`, preserving existing behavior. Set it back to `false` to disable suppression.
+The HTTP status, Bearer scheme, error code and other protocol fields remain unchanged; only
+`error_description` is omitted. Token validation and authorization are unaffected.
+
+Suppression works independently of `log.authentication-failure.enabled`. When authentication-failure
+logging is enabled, the original diagnostic is still logged before the response is sanitized.
+An application-provided `JeapOauth2ResourceAuthenticationEntryPoint` retains
+precedence and remains responsible for its own response. This setting does not customize independently
+defined security chains, such as an authorization server's user-info chain.
 
 ### Current-user endpoint
 

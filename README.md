@@ -39,7 +39,7 @@ parent. Modules ending in `-it`, `-it-*` or `-test` are test-support or integrat
 | [`jeap-spring-boot-application-starter`](docs/jeap-spring-boot-application-starter.md)         | Frontend route handling, HikariCP pooling and reverse-proxy defaults; bundles `logging-starter` |
 | [`jeap-spring-boot-logging-starter`](docs/jeap-spring-boot-logging-starter.md)                 | Structured JSON logging with tracing context, profile-based appenders (CloudWatch/RHOS/console) |
 | [`jeap-spring-boot-monitoring-starter`](docs/jeap-spring-boot-monitoring-starter.md)           | Actuator + Micrometer/Prometheus metrics with a secured Prometheus endpoint              |
-| [`jeap-spring-boot-security-starter`](docs/jeap-spring-boot-security-starter.md)               | OAuth2 resource server: JWT validation, simple & semantic role authorization             |
+| [`jeap-spring-boot-security-starter`](docs/jeap-spring-boot-security-starter.md)               | OAuth2 resource server: JWT validation, simple & semantic role authorization, optional [authentication error-description suppression](docs/jeap-spring-boot-security-starter.md#authentication-error-descriptions) |
 | [`jeap-spring-boot-security-client-starter`](docs/jeap-spring-boot-security-client-starter.md) | OAuth2 client: preconfigured `RestClient` builders (client credentials / token forwarding) |
 | [`jeap-spring-boot-security-starter-test`](docs/jeap-spring-boot-security-starter-test.md)     | Test support: token builders, `@WithJeapAuthenticationToken`, mock auth servers          |
 | [`jeap-spring-boot-rest-request-tracing`](docs/jeap-spring-boot-rest-request-tracing.md)       | Servlet REST request/response tracing with header masking                                |

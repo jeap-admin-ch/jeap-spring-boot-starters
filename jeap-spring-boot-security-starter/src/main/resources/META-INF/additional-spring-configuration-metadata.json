@@ -1,6 +1,12 @@
 {
   "properties": [
     {
+      "name": "jeap.security.oauth2.resourceserver.suppress-error-description",
+      "type": "java.lang.Boolean",
+      "description": "Whether to omit error_description from servlet OAuth2 resource-server Bearer authentication challenges. Independent of authentication-failure logging. Application-provided authentication entry points retain precedence.",
+      "defaultValue": false
+    },
+    {
       "name": "jeap.security.oauth2.current-user-endpoint.enabled",
       "type": "java.lang.Boolean",
       "description": "Whether to expose the jEAP current-user endpoint, which returns information about the currently authenticated user.",
