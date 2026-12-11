@@ -39,8 +39,8 @@ See [Security starter](jeap-spring-boot-security-starter.md).
 | `b2b-gateway.jwks-read-timeout-in-millis`                      | `15000`                                             | Read timeout for fetching the JWKS                                                            |
 | `b2b-gateway.introspection.*`                                  | —                                                   | Same fields as `authorization-server.introspection.*`                                         |
 | `log-user-access`                                              | `false`                                             | Log each authenticated user's access (servlet filter)                                         |
-| `suppress-error-description`                                  | `true`                                              | Omit `error_description` from servlet resource-server Bearer authentication challenges         |
-| `log.authentication-failure.enabled`                           | `false`                                             | Log failed authentications (invalid or missing bearer token)                                  |
+| `suppress-error-description`                                   | `true`                                              | Omit `error_description` from servlet resource-server Bearer authentication challenges         |
+| `log.authentication-failure.enabled`                           | `false`                                             | Log failed authentications at INFO; suppressed diagnostics remain available at DEBUG          |
 | `log.access-denied.enabled`                                    | `false`                                             | Log authorization failures (authenticated but not permitted)                                  |
 | `log.access-denied.debug`                                      | `false`                                             | Debug details in access-denied logs (needs `log.access-denied.enabled`)                       |
 

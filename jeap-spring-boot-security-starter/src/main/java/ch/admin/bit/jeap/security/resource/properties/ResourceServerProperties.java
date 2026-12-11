@@ -46,6 +46,12 @@ public class ResourceServerProperties {
     private String systemName;
 
     /**
+     * Omit validation diagnostics from servlet Bearer authentication challenges.
+     * Application-provided authentication entry points retain precedence.
+     */
+    private boolean suppressErrorDescription = true;
+
+    /**
      * Controls how access tokens in the USER and SYS contexts that do not specify an audience ('aud' claim missing or
      * empty) are treated: OFF (default) accepts them as valid for every resource (legacy behaviour), ON rejects them,
      * and WARN accepts them but logs a warning for each token that would be rejected in mode ON (migration aid).

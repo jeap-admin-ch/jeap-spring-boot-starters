@@ -268,8 +268,8 @@ Prefix: `jeap.security.oauth2.resourceserver`.
 | `b2b-gateway.jwks-read-timeout-in-millis`                      | `15000`                                             | Read timeout for fetching the JWKS                                                                                                  |
 | `b2b-gateway.introspection.*`                                  | —                                                   | Same fields as `authorization-server.introspection.*`                                                                               |
 | `log-user-access`                                              | `false`                                             | Register a filter that logs each authenticated user's access                                                                        |
-| `suppress-error-description`                                  | `true`                                              | Omit `error_description` from servlet resource-server Bearer authentication challenges                                               |
-| `log.authentication-failure.enabled`                           | `false`                                             | Log failed authentications (invalid/missing bearer tokens)                                                                          |
+| `suppress-error-description`                                   | `true`                                              | Omit `error_description` from servlet resource-server Bearer authentication challenges                                               |
+| `log.authentication-failure.enabled`                           | `false`                                             | Log failed authentications at INFO; suppressed diagnostics remain available at DEBUG                                                |
 | `log.access-denied.enabled`                                    | `false`                                             | Log authorization failures (authenticated but not permitted)                                                                        |
 | `log.access-denied.debug`                                      | `false`                                             | Add debug detail to denied-request logs (needs `log.access-denied.enabled`)                                                         |
 
@@ -291,7 +291,12 @@ The HTTP status, Bearer scheme, error code and other protocol fields remain unch
 `error_description` is omitted. Token validation and authorization are unaffected.
 
 Suppression works independently of `log.authentication-failure.enabled`. When authentication-failure
-logging is enabled, the original diagnostic is still logged before the response is sanitized.
+logging is enabled, the original diagnostic is logged at INFO before the response is sanitized.
+Otherwise, a removed description is logged at DEBUG, without an additional INFO message. Both use
+the existing logger category `ch.admin.bit.jeap.security.resource.log.LoggingBearerTokenAuthenticationEntryPoint`.
+Enable DEBUG for this logger when investigating token-validation failures with INFO failure logging disabled.
+
+The starter registers one default entry point for all combinations of these flags.
 An application-provided `JeapOauth2ResourceAuthenticationEntryPoint` retains
 precedence and remains responsible for its own response. This setting does not customize independently
 defined security chains, such as an authorization server's user-info chain.

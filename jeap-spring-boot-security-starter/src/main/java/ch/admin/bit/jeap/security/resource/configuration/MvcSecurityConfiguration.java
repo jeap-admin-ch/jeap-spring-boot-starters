@@ -14,7 +14,6 @@ import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -97,16 +96,13 @@ public class MvcSecurityConfiguration {
         return new ServletSemanticAuthorization(resourceServerProperties.getSystemName());
     }
 
-    @ConditionalOnExpression("${jeap.security.oauth2.resourceserver.log.authentication-failure.enabled:false} or " +
-            "${jeap.security.oauth2.resourceserver.suppress-error-description:true}")
     @ConditionalOnMissingBean(JeapOauth2ResourceAuthenticationEntryPoint.class)
     @Bean
-    public JeapOauth2ResourceAuthenticationEntryPoint jeapOauth2ResourceAuthenticationEntryPoint(
-            @Value("${jeap.security.oauth2.resourceserver.suppress-error-description:true}") boolean suppressErrorDescription,
-            @Value("${jeap.security.oauth2.resourceserver.log.authentication-failure.enabled:false}") boolean logAuthenticationFailure) {
-        return suppressErrorDescription
-                ? new ErrorDescriptionSuppressingAuthenticationEntryPoint(logAuthenticationFailure)
-                : new LoggingBearerTokenAuthenticationEntryPoint();
+    public JeapOauth2ResourceAuthenticationEntryPoint jeapOauth2ResourceAuthenticationEntryPoint() {
+        boolean logAuthenticationFailure = environment.getProperty(
+                "jeap.security.oauth2.resourceserver.log.authentication-failure.enabled", Boolean.class, false);
+        return new LoggingBearerTokenAuthenticationEntryPoint(logAuthenticationFailure,
+                resourceServerProperties.isSuppressErrorDescription());
     }
 
     @ConditionalOnProperty("jeap.security.oauth2.resourceserver.log.access-denied.enabled")
