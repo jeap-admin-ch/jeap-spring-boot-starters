@@ -59,13 +59,14 @@ class BearerErrorDescriptionTest {
     @ParameterizedTest
     @MethodSource("invalidTokens")
     void whenInvalidBearerToken_thenDescriptionFollowsConfiguration(String suppression, boolean logging, String kind) {
+        boolean suppressErrorDescription = !suppression.equals("false");
         var configured = runner.withPropertyValues(LOG_FAILURE + "=" + logging);
         if (!suppression.equals("default")) {
             configured = configured.withPropertyValues(SUPPRESS + "=" + suppression);
         }
         configured.run(context -> {
             assertThat(context).hasNotFailed();
-            Logger logger = (Logger) LoggerFactory.getLogger(suppression.equals("true")
+            Logger logger = (Logger) LoggerFactory.getLogger(suppressErrorDescription
                     ? ErrorDescriptionSuppressingAuthenticationEntryPoint.class : LoggingBearerTokenAuthenticationEntryPoint.class);
             var logs = new ListAppender<ILoggingEvent>();
             logs.start();
@@ -75,7 +76,7 @@ class BearerErrorDescriptionTest {
                 assertThat(response.getStatus()).as(kind).isEqualTo(401);
                 assertThat(response.getContentAsString()).isEmpty();
                 assertThat(response.getHeader("WWW-Authenticate")).contains("Bearer", "error=\"invalid_token\"");
-                if (suppression.equals("true")) {
+                if (suppressErrorDescription) {
                     assertThat(response.getHeader("WWW-Authenticate")).doesNotContain("error_description");
                 } else {
                     assertThat(response.getHeader("WWW-Authenticate")).contains("error_description=");

@@ -98,11 +98,11 @@ public class MvcSecurityConfiguration {
     }
 
     @ConditionalOnExpression("${jeap.security.oauth2.resourceserver.log.authentication-failure.enabled:false} or " +
-            "${jeap.security.oauth2.resourceserver.suppress-error-description:false}")
+            "${jeap.security.oauth2.resourceserver.suppress-error-description:true}")
     @ConditionalOnMissingBean(JeapOauth2ResourceAuthenticationEntryPoint.class)
     @Bean
     public JeapOauth2ResourceAuthenticationEntryPoint jeapOauth2ResourceAuthenticationEntryPoint(
-            @Value("${jeap.security.oauth2.resourceserver.suppress-error-description:false}") boolean suppressErrorDescription,
+            @Value("${jeap.security.oauth2.resourceserver.suppress-error-description:true}") boolean suppressErrorDescription,
             @Value("${jeap.security.oauth2.resourceserver.log.authentication-failure.enabled:false}") boolean logAuthenticationFailure) {
         return suppressErrorDescription
                 ? new ErrorDescriptionSuppressingAuthenticationEntryPoint(logAuthenticationFailure)

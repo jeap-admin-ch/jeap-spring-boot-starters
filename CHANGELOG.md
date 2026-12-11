@@ -9,7 +9,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- security-starter: opt-in suppression of Bearer authentication error descriptions, independent of failure logging (ALVA-486).
+- security-starter: suppress Bearer authentication error descriptions by default, with an explicit opt-out independent of failure logging (ALVA-486).
 
 ## [25.45.0] - 2026-12-11
 
