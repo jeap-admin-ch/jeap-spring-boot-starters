@@ -24,10 +24,10 @@ public class JeapAuthenticationToken extends JwtAuthenticationToken {
     /**
      * Get the client id specified in this token.
      *
-     * @return The client id specified in this token.
+     * @return The client id specified in this token or <code>null</code> if the token does not specify a client id.
      */
     public String getClientId() {
-        return getToken().getClaimAsString("clientId");
+        return JwtClientId.readFromJwt(getToken());
     }
 
     /**

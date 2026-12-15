@@ -2,6 +2,7 @@ package ch.admin.bit.jeap.security.resource.validation;
 
 import ch.admin.bit.jeap.security.resource.properties.StrictAudienceValidationMode;
 import ch.admin.bit.jeap.security.resource.token.JeapAuthenticationContext;
+import ch.admin.bit.jeap.security.resource.token.JwtClientId;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
@@ -23,9 +24,10 @@ import java.util.List;
 public class AudienceJwtValidator implements OAuth2TokenValidator<Jwt> {
 
     private static final String INVALID_TOKEN_ERROR_CODE = "invalid_token";
-    private static final String CLIENT_ID_CLAIM_NAME = "clientId";
+    private static final String TOKEN_DETAILS =
+            "the access token from issuer '{}' for subject '{}' and client id '{}' in context '{}'";
     private static final String TOKEN_WITHOUT_AUDIENCE_DETAILS =
-            "the access token from issuer '{}' for subject '{}' and client id '{}' in context '{}' does not specify an audience ('aud' claim missing or empty)";
+            TOKEN_DETAILS + " does not specify an audience ('aud' claim missing or empty)";
 
     private final String expectedAudience;
     private final StrictAudienceValidationMode strictAudienceValidationMode;
@@ -54,7 +56,9 @@ public class AudienceJwtValidator implements OAuth2TokenValidator<Jwt> {
         if (jwtAudience.contains(expectedAudience)) {
             return OAuth2TokenValidatorResult.success();
         }
-        log.warn(audienceMismatchError.getDescription());
+        log.warn("{} Rejected " + TOKEN_DETAILS + " with audience {}.",
+                audienceMismatchError.getDescription(), jwt.getIssuer(), jwt.getSubject(), JwtClientId.readFromJwt(jwt),
+                jwt.getClaimAsString(JeapAuthenticationContext.getContextJwtClaimName()), jwtAudience);
         return OAuth2TokenValidatorResult.failure(audienceMismatchError);
     }
 
@@ -64,14 +68,14 @@ public class AudienceJwtValidator implements OAuth2TokenValidator<Jwt> {
             case WARN -> {
                 log.warn("Token without audience accepted (strict-audience-validation=warn): " + TOKEN_WITHOUT_AUDIENCE_DETAILS
                                 + " and would be rejected by strict audience validation for audience '{}'.",
-                        jwt.getIssuer(), jwt.getSubject(), jwt.getClaimAsString(CLIENT_ID_CLAIM_NAME),
+                        jwt.getIssuer(), jwt.getSubject(), JwtClientId.readFromJwt(jwt),
                         jwt.getClaimAsString(JeapAuthenticationContext.getContextJwtClaimName()), expectedAudience);
                 yield OAuth2TokenValidatorResult.success();
             }
             case ON -> {
                 log.warn("Token without audience rejected (strict-audience-validation=on): " + TOKEN_WITHOUT_AUDIENCE_DETAILS
                                 + " and is therefore not valid for audience '{}'.",
-                        jwt.getIssuer(), jwt.getSubject(), jwt.getClaimAsString(CLIENT_ID_CLAIM_NAME),
+                        jwt.getIssuer(), jwt.getSubject(), JwtClientId.readFromJwt(jwt),
                         jwt.getClaimAsString(JeapAuthenticationContext.getContextJwtClaimName()), expectedAudience);
                 yield OAuth2TokenValidatorResult.failure(audienceMissingError);
             }

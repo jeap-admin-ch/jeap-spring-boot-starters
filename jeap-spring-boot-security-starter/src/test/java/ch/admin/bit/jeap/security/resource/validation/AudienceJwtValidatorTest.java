@@ -55,12 +55,15 @@ class AudienceJwtValidatorTest {
 
     @ParameterizedTest
     @MethodSource("allModesWithAudienceCheckedContexts")
-    void validate_whenAudienceExcludesResource_thenFailure(StrictAudienceValidationMode mode, JeapAuthenticationContext context) {
+    void validate_whenAudienceExcludesResource_thenFailureWithWarningIdentifyingTheToken(StrictAudienceValidationMode mode, JeapAuthenticationContext context, CapturedOutput output) {
         AudienceJwtValidator validator = new AudienceJwtValidator(RESOURCE_NAME, mode);
 
         OAuth2TokenValidatorResult result = validator.validate(createJwt(AUDIENCE_EXCLUDING_RESOURCE, context));
 
         assertThat(result.getErrors()).extracting(OAuth2Error::getDescription).containsExactly(AUDIENCE_MISMATCH_ERROR);
+        assertThat(output.getOut())
+                .contains(AUDIENCE_MISMATCH_ERROR + " Rejected the access token")
+                .contains(ISSUER, SUBJECT, CLIENT_ID, context.name(), OTHER_AUDIENCE, YET_ANOTHER_AUDIENCE);
     }
 
     @ParameterizedTest
@@ -146,7 +149,7 @@ class AudienceJwtValidatorTest {
                 .header("dummy-header", "dummy-value")
                 .issuer(ISSUER)
                 .subject(SUBJECT)
-                .claim("clientId", CLIENT_ID)
+                .claim("azp", CLIENT_ID)
                 .claim(JeapAuthenticationContext.getContextJwtClaimName(), context.name());
         if (audience != null) {
             builder.audience(audience);

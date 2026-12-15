@@ -93,7 +93,8 @@ jeap:
 ### Audience validation
 
 The expected audience of a token is the service's `resource-id`, defaulting to `spring.application.name`.
-Tokens in the `USER` and `SYS` contexts whose `aud` claim does not contain that audience are rejected.
+Tokens in the `USER` and `SYS` contexts whose `aud` claim does not contain that audience are rejected,
+and a warning identifying the token (issuer, subject, client id, context, audience) is logged.
 Tokens in the `B2B` context are never audience-checked, because the B2B gateway cannot restrict the
 audience of the tokens it issues.
 
@@ -416,6 +417,9 @@ For semantic roles inject
 `getTokenGivenName()`, `getTokenFamilyName()`, `getTokenExtId()`, `getTokenLocale()`,
 `getAdminDirUID()` and `getJeapAuthenticationContext()`. A read-only view of the user profile is also
 available through the `JeapCurrentUser` interface (`ch.admin.bit.jeap.security.user`).
+
+`getClientId()` returns the value of the first of the claims `client_id`, `azp` and `clientId` that is present and not
+blank (empty or whitespace-only values are skipped), or `null` if there is no such claim.
 
 ## Related
 
